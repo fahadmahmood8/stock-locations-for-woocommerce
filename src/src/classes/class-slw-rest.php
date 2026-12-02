@@ -35,6 +35,7 @@ if(!class_exists('SlwProductRest')) {
 		 */
 		public function rest_api_init()
 		{
+			$this->register_locations_routes();
 			register_rest_field('product', SlwLocationTaxonomy::$tax_plural_name, array(
 				'get_callback'    => array($this, 'product_get_callback'),
 				'update_callback' => array($this, 'product_update_callback'),
@@ -46,6 +47,69 @@ if(!class_exists('SlwProductRest')) {
 				'update_callback' => array($this, 'product_update_callback'),
 				'schema' => null,
 			));
+		}
+
+		/**
+		 * Register wc/v3/locations (GET list, GET single, PUT/POST update)
+		 *
+		 * @since 3.2.0
+		 */
+		public function register_locations_routes()
+		{
+			$perm = function() { return current_user_can('manage_woocommerce'); };
+			register_rest_route('wc/v3', '/locations', array(
+				'methods' => 'GET', 'callback' => array($this, 'locations_get'), 'permission_callback' => $perm,
+			));
+			register_rest_route('wc/v3', '/locations/(?P<id>[\\d]+)', array(
+				array('methods' => 'GET', 'callback' => array($this, 'locations_get'), 'permission_callback' => $perm),
+				array('methods' => 'PUT,PATCH,POST', 'callback' => array($this, 'locations_update'), 'permission_callback' => $perm),
+			));
+		}
+
+		private function location_data($term)
+		{
+			return array(
+				'id' => $term->term_id, 'name' => $term->name, 'slug' => $term->slug,
+				'description' => $term->description, 'parent' => $term->parent, 'count' => $term->count,
+				'status' => (bool) get_term_meta($term->term_id, 'slw_location_status', true),
+			);
+		}
+
+		public function locations_get($request)
+		{
+			$tax = SlwLocationTaxonomy::$tax_singular_name;
+			if ($request['id']) {
+				$term = get_term((int) $request['id'], $tax);
+				if (!$term || is_wp_error($term)) {
+					return new \WP_Error('slw_location_invalid', __('Invalid location.', 'stock-locations-for-woocommerce'), array('status' => 404));
+				}
+				return rest_ensure_response($this->location_data($term));
+			}
+			$terms = get_terms(array('taxonomy' => $tax, 'hide_empty' => false));
+			if (is_wp_error($terms)) { return $terms; }
+			return rest_ensure_response(array_map(array($this, 'location_data'), $terms));
+		}
+
+		public function locations_update($request)
+		{
+			$tax = SlwLocationTaxonomy::$tax_singular_name;
+			$id = (int) $request['id'];
+			$term = get_term($id, $tax);
+			if (!$term || is_wp_error($term)) {
+				return new \WP_Error('slw_location_invalid', __('Invalid location.', 'stock-locations-for-woocommerce'), array('status' => 404));
+			}
+			$args = array();
+			foreach (array('name', 'slug', 'description') as $f) {
+				if (null !== $request->get_param($f)) { $args[$f] = sanitize_text_field($request->get_param($f)); }
+			}
+			if ($args) {
+				$res = wp_update_term($id, $tax, $args);
+				if (is_wp_error($res)) { return $res; }
+			}
+			if (null !== $request->get_param('status')) {
+				update_term_meta($id, 'slw_location_status', rest_sanitize_boolean($request->get_param('status')) ? 1 : 0);
+			}
+			return rest_ensure_response($this->location_data(get_term($id, $tax)));
 		}
 
 		/**

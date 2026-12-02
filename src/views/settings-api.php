@@ -38,7 +38,7 @@
 <?php		
 		foreach($slw_api_valid_keys as $param=>$param_data){
 ?>
-<tr title="<?php echo (isset($param_data['tooltip'])?$param_data['tooltip']:''); ?>" class="scope-<?php echo $param_data['scope']; ?>">
+<tr title="<?php echo isset($param_data['tooltip']) ? esc_attr($param_data['tooltip']) : ''; ?>" class="scope-<?php echo isset($param_data['scope']) ? esc_attr($param_data['scope']) : ''; ?>">
 	<td><?php echo $param; ?></td><td><?php echo $param_data['type']; ?></td><td><?php echo $param_data['options']; ?></td>
 </tr>    
 <?php			
@@ -76,7 +76,7 @@
     		<tr>
             	<td><?php echo $source; ?></td>
                 <td><?php echo $timestamp?date('d M, Y h:i:s A', $timestamp):'-'; ?></td>
-                <td><a class="<?php echo $valid?'valid':'invalid'; ?>"><input name="validate_request[]" value="<?php echo esc_attr($source); ?>" type="checkbox" <?php echo checked($valid); ?> /></a></td>
+                <td><a class="<?php echo $valid?'valid':'invalid'; ?>"><input name="validate_request[]" value="<?php echo $source; ?>" type="checkbox" <?php echo checked($valid); ?> /></a></td>
             </tr>
             <?php endforeach; endif; ?>
         </tbody>
