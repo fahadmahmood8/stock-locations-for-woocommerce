@@ -72,7 +72,7 @@ This plugin requires at least *WooCommerce 3.4*.
 **Variable Products**
 
 1. Assign Stock Locations to the product > Update Post
-2. Under Inventory Tab > Deativate Manage Stock
+2. Under Inventory Tab > Deactivate Manage Stock
 3. Under Attributes Tab > Create attributes
 4. Under Variations Tab > Create variations based on attributes
 5. In each variation > Activate Manage Stock & Add Price > Update Post

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       		Stock Locations for WooCommerce
  * Description:       		This plugin will help you to manage WooCommerce Products stocks through locations.
- * Version:					__STABLE_TAG__
+ * Version: __STABLE_TAG__
  * Requires at least: 		4.9
  * Requires PHP:      		7.2
  * Author:            		Fahad Mahmood & Alexandre Faustino
@@ -81,7 +81,7 @@ if(!class_exists('SlwMain')) {
 
 	class SlwMain{
 		// versions
-		public           $version  = '3.2.4';
+		public           $version  = '3.2.5';
 		public           $import_export_addon_version = '1.1.1';
 
 		// others

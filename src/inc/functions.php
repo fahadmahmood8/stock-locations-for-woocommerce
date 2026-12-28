@@ -737,7 +737,7 @@
 			$reconsider = (isset($_GET['reconsider'])?sanitize_slw_data($_GET['reconsider']):'');
 			$limit = (is_numeric($limited) && $limited>0?$limited:10);
 			$action = ($slw_crons && isset($_GET['action'])?sanitize_slw_data($_GET['action']):sanitize_slw_data($action));
-			$product_id = (isset($_GET['product_id'])?sanitize_slw_data($_GET['product_id']):sanitize_slw_data($product_id));
+			$product_id = (isset($_GET['product_id'])?absint($_GET['product_id']):absint($product_id));
 			$product_ids = 	array();
 			$slw_default_locations = slw_get_locations('location', array('key'=>'slw_default_location', 'value'=>1, 'compare'=>'='), true);	
 			//pree($wpdb->last_query);
@@ -817,7 +817,20 @@
 			
 			$today_slw_cron_sniffed = '_slw_cron_sniffed_'.$timestamp;
 			
-			$q = "DELETE FROM $wpdb->postmeta WHERE meta_key LIKE '_slw_cron_sniffed_%' AND meta_value!='".$timestamp."'".($product_id?" AND post_id='$product_id'":'');		
+			if($product_id){
+				$q = $wpdb->prepare(
+					"DELETE FROM $wpdb->postmeta WHERE meta_key LIKE %s AND meta_value!=%s AND post_id=%d",
+					'_slw_cron_sniffed_%',
+					$timestamp,
+					$product_id
+				);
+			}else{
+				$q = $wpdb->prepare(
+					"DELETE FROM $wpdb->postmeta WHERE meta_key LIKE %s AND meta_value!=%s",
+					'_slw_cron_sniffed_%',
+					$timestamp
+				);
+			}
 			if($cron){ pree($q); }
 			//wc_slw_logger($q);
 			$wpdb->query($q);
@@ -956,12 +969,10 @@
 			
 			update_option('slw_cron_request_sources', $all_requests);
 
-			if((get_option('slw_crons_status')==true)){
-				if(!in_array($current_source, $validated_requests)){
-					
-					_e('Sorry, you are not allowed to proceed.', 'stock-locations-for-woocommerce');
-					exit;
-				}
+			if(!in_array($current_source, $validated_requests)){
+				
+				_e('Sorry, you are not allowed to proceed.', 'stock-locations-for-woocommerce');
+				exit;
 			}
 			
 			slw_update_products();
